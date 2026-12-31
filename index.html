@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Football odds and scores</title>
+  <script>document.documentElement.style.colorScheme = localStorage.theme ?? '';</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>⚽</text></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&display=swap">
+  <link rel="stylesheet" href="app/style.css">
+  <script src="app/html.js" defer></script>
+  <script src="app/key.js" defer></script>
+  <script src="app/api.js" defer></script>
+  <script src="app/chart.js" defer></script>
+  <script src="app/matches.js" defer></script>
+  <script src="app/bets.js" defer></script>
+  <script src="app/page.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Football odds</strong>
+    <nav>
+      <a href="#matches">Matches</a>
+      <a href="#value">Value bets</a>
+      <a href="#arb">Arbitrages</a>
+      <a href="#early">Early value</a>
+    </nav>
+    <button id="gear" popovertarget="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 5V2M12 19v3M5 12H2M19 12h3M7 7 5 5M17 7l2-2M7 17l-2 2M17 17l2 2"/></svg>
+    </button>
+    <div id="settings" popover>
+      <select id="format" aria-label="Odds format">
+        <option value="decimal">Decimal</option><option value="fractional">Fractional</option><option value="american">American</option>
+      </select>
+      <button id="theme" title="Light or dark theme" aria-label="Light or dark theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>
+      </button>
+    </div>
+    <form id="keys">
+      <select id="plan" aria-label="API key"><option value="demo">Demo key</option><option value="paid">Paid key</option></select>
+      <input id="key" type="password" placeholder="Paste your key, then Enter" aria-label="Your API key" autocomplete="off" hidden>
+      <a id="get" href="https://footballoddsapi.com/account?from=example-app" target="_blank">Get a key</a>
+    </form>
+  </header>
+
+  <div id="top">
+    <div>
+      <h1 id="title"></h1>
+      <p id="about"></p>
+    </div>
+    <div id="request">
+      <p id="status"></p>
+      <button id="json" hidden>Show raw JSON</button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <p id="demo" class="notice"></p>
+    <p id="blocked" class="notice" hidden><b>The sound is on, but your browser blocks it.</b> Click anywhere on the page to allow it.</p>
+
+    <!-- data-in: the views a part is shown in -->
+    <div id="filters">
+      <div id="day" data-in="matches">
+        <button id="prev" aria-label="Previous day">‹</button>
+        <label>Day <input id="date" type="date" min="2026-08-02"></label>
+        <button id="next" aria-label="Next day">›</button>
+        <a id="upcoming" href="#matches/upcoming"><span>All </span>upcoming</a>
+      </div>
+      <button id="filter" aria-expanded="false">Filters</button>
+      <div class="field">Bookmakers <details id="bookmakers"></details></div>
+      <label data-in="matches">Search <input id="search" type="search" placeholder="Team or league"></label>
+      <div class="field" data-in="matches">Status <details id="state"></details></div>
+      <label data-in="value early">Bets <select id="settled"><option value="">Open now</option><option value="settled">Settled</option></select></label>
+      <div data-in="matches"><div id="market" class="tabs" role="group" aria-label="Market">
+        <label><input type="radio" name="market" value="1x2" checked>1X2</label>
+        <label><input type="radio" name="market" value="ah">Handicap</label>
+        <label><input type="radio" name="market" value="ou">Total</label>
+      </div></div>
+      <div data-in="value early arb"><div id="markets" class="tabs" role="group" aria-label="Markets">
+        <label><input type="checkbox" name="markets" value="1x2">1X2</label>
+        <label><input type="checkbox" name="markets" value="ah">Handicap</label>
+        <label><input type="checkbox" name="markets" value="ou">Total</label>
+      </div></div>
+      <label data-in="value arb">Max odds <input id="max_odds" type="number" min="1" max="1000" step="any" placeholder="any"></label>
+      <label data-in="value">Min value % <input id="min_value" type="number" min="0" max="100" step="any" placeholder="0"></label>
+      <label data-in="arb">Min payout % <input id="min_payout" type="number" min="100" max="200" step="any" placeholder="100"></label>
+      <label data-in="arb">Total stake <input id="stake" type="number" min="1" value="100"></label>
+      <div id="order" data-in="value early arb">
+        <label>Sort by <select id="sort"><option value="best">Value</option><option value="kickoff">Kickoff</option><option value="recent">Recent</option></select></label>
+        <label class="check" data-in="value arb"><input id="once" type="checkbox"> One per match</label>
+        <button id="sound" title="Sound for new bets" aria-label="Sound for new bets">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/><path class="off" d="M3 3l18 18"/></svg>
+        </button>
+      </div>
+      <button id="hidden" hidden></button>
+    </div>
+
+    <main>
+      <div id="leagues" data-in="matches"></div>
+      <div id="list" data-in="matches"></div>
+      <article id="match" data-in="matches">
+        <a id="back">‹ All matches</a>
+        <div id="info"></div>
+        <section id="stats"></section>
+        <section id="books">
+          <div class="head">
+            <h3>Odds</h3>
+            <div id="mMarket" class="tabs" role="group" aria-label="Market of the match">
+              <label><input type="radio" name="mMarket" value="1x2" checked>1X2</label>
+              <label><input type="radio" name="mMarket" value="ah">Handicap</label>
+              <label><input type="radio" name="mMarket" value="ou">Total</label>
+            </div>
+          </div>
+          <div id="lines" class="tools"><label id="lineBox">Line <select id="mLine"></select></label></div>
+          <p class="muted">Click a bookmaker to see its odds history.</p>
+          <table><tbody id="bookTable"></tbody></table>
+          <!-- Under the bookmaker that was clicked: matches.js moves it there -->
+          <div id="history" hidden>
+            <div id="tools" class="tools">
+              <label>Period <select id="mPeriod">
+                <option value="">All</option><option value="72">3 days</option><option value="24">24 hours</option><option value="3">3 hours</option>
+              </select></label>
+            </div>
+            <figure id="chart"></figure>
+            <p id="note" class="note muted"></p>
+            <table><tbody id="moves"></tbody></table>
+          </div>
+        </section>
+      </article>
+      <div id="bets" data-in="value early arb">
+        <figure id="profit"></figure>
+        <table><tbody id="betTable"></tbody></table>
+        <button id="more" hidden></button>
+      </div>
+    </main>
+  </div>
+
+  <div id="others" popover></div>
+  <dialog id="raw" closedby="any" aria-label="The last requests and their answers">
+    <form method="dialog">
+      <div id="requests" class="tabs" role="group" aria-label="The last requests"></div>
+      <button>Close</button>
+    </form>
+    <p><b id="rawUrl"></b> <small id="rawSize"></small></p>
+    <pre id="rawText"></pre>
+  </dialog>
+</body>
+</html>

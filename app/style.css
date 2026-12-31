@@ -1,0 +1,370 @@
+/* The colours, each for the light and the dark theme: change them here */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#edf2f7, #0e1a2a);
+  --panel: light-dark(#fff, #16263b);
+  --bar: light-dark(#12263f, #091321);
+  --text: light-dark(#12263f, #e6eef7);
+  --muted: light-dark(#5a6b80, #9db0c6);
+  --border: light-dark(#dbe4ed, #26394f);
+  --edge: light-dark(#b9c8d7, #3b526c);
+  --accent: light-dark(#0a5bd3, #6db3ff);
+  --soft: light-dark(#e8f1fd, #1b3350);
+  --up: light-dark(#0b7a45, #4fd08c);
+  --down: light-dark(#cf2b3d, #ff7d8a);
+  --line0: light-dark(#0a5bd3, #4a94f0);   /* the chart's lines and the two teams */
+  --line1: light-dark(#8593a3, #c3cedb);
+  --line2: light-dark(#d9480f, #ec7440);
+  --side: max(16px, (100vw - 1400px) / 2); /* the page's edges: it is at most 1400px wide */
+}
+
+/* Basics */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100dvh; display: flex; flex-direction: column;
+  background: var(--page); color: var(--text);
+  font: 15px/1.45 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+h1, h3, p, figure { margin: 0; }
+h1 { font-size: 36px; line-height: 1.1; font-weight: 700; font-stretch: 88%; letter-spacing: -.02em; }
+h3 { font-size: 16px; font-weight: 700; }
+b { font-weight: 600; }
+a { color: inherit; text-decoration: none; }
+small, .muted { color: var(--muted); font-size: 13px; font-weight: 400; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.empty { padding: 24px 16px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; font-size: 14px; color: var(--muted); }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { border-color: var(--edge); }
+
+/* Fields and buttons */
+select, input:not([type=checkbox], [type=radio]), summary {
+  height: 30px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 4px;
+  font: inherit; color: var(--text); background-color: var(--panel);
+}
+select, summary {
+  appearance: none; padding-right: 24px; line-height: 28px; cursor: pointer;
+  background: linear-gradient(45deg, #0000 50%, var(--muted) 50%) right 11px center / 4px 4px no-repeat,
+    linear-gradient(135deg, var(--muted) 50%, #0000 50%) right 7px center / 4px 4px no-repeat, var(--panel);
+}
+input[type=number] { width: 80px; }
+input[type=search] { width: 170px; }
+::placeholder { color: var(--muted); opacity: .7; }
+button { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
+#json:hover, #more:hover, #hidden:hover, dialog button:hover, details button:hover { text-decoration: underline; }
+
+/* Logos: a black one gets a light edge in the dark theme */
+img {
+  width: 18px; height: 18px; margin-right: 6px; object-fit: contain; vertical-align: -4px;
+  filter: drop-shadow(0 0 1px light-dark(#0000, #fffb));
+}
+/* "+9" after a bookmaker: the others with the same odds */
+.others { height: auto; padding: 0 5px; border: 1px solid var(--edge); border-radius: 8px; font-size: 11px; line-height: 15px; font-weight: 400; color: var(--muted); }
+.others:hover { color: var(--text); border-color: var(--text); }
+#others { position: absolute; max-width: 260px; margin: 0; padding: 8px 12px; font-size: 14px; background: var(--panel); border: 1px solid var(--text); color: var(--text); }
+small img { width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; }
+
+/* Prices: a changed one gets data-move from html.js for a while, and so an arrow, clear of the colour that flashes */
+.price { position: relative; display: inline-block; padding: 0 4px; margin-right: -4px; border-radius: 3px; font-weight: 400; }
+.price.best { color: var(--accent); font-weight: 700; }
+.price[data-move]::before {
+  content: ""; position: absolute; right: calc(100% + 2px); top: calc(50% - 3px); width: 7px; height: 6px;
+  background: var(--up); clip-path: polygon(50% 0, 100% 100%, 0 100%); animation: appear .5s;
+}
+.price[data-move=down]::before { background: var(--down); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+/* The bar, the title and the request */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 12px var(--side); background: var(--bar); color: #fff; }
+header strong { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+nav { display: flex; gap: 20px; overflow-x: auto; }
+nav a { padding: 4px 0 3px; border-bottom: 3px solid transparent; color: #c0d0e1; white-space: nowrap; transition: .2s; }
+nav a:hover, nav a.on { color: #fff; }
+nav a.on { border-color: #8cc8f9; }
+#settings { all: unset; margin-left: auto; }   /* a popover on a phone only */
+#settings, #keys { display: flex; align-items: center; gap: 10px; }
+#gear { display: none; }
+#gear, #theme { height: 30px; color: #c0d0e1; }
+:is(#gear, #theme):hover { color: #fff; }
+:is(#gear, #theme) svg { display: block; width: 20px; margin: 5px; fill: none; stroke: currentColor; stroke-width: 2; }
+#theme path { fill: currentColor; stroke: none; }
+#get { padding: 3px 12px; border-radius: 4px; background: #fff; color: #12263f; font-size: 14px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+#get:hover { background: #c0d0e1; }
+#top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 40px; padding: 14px var(--side) 12px; }
+#about { min-height: 22px; }
+#request { text-align: right; font-size: 13px; line-height: 1.4; }
+#status:not(.down) { color: var(--muted); }
+dialog { width: min(900px, 94vw); height: 80vh; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+dialog[open] { display: flex; flex-direction: column; animation: appear .2s; }
+dialog form { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 8px 16px 0; border-bottom: 1px solid var(--border); }
+dialog p { padding: 12px 16px 0; overflow-wrap: anywhere; }
+dialog button { line-height: 30px; }
+pre { flex: 1; margin: 0; padding: 12px 16px; overflow: auto; font-size: 13px; }
+
+/* The panel and its filters */
+#panel {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 var(--side) 16px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+}
+.notice { margin: 16px 20px 0; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--soft); }
+.notice b { color: var(--accent); }
+.notice a { text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+#filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 22px; padding: 14px 20px; }
+:where(#filters, .tools) label, .field { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+#filters :is(input, select), summary, .tools select { font-size: 15px; }
+#day, #order { display: flex; align-items: end; gap: 4px; }
+#day button { width: 24px; height: 30px; padding-bottom: 3px; font-size: 22px; line-height: 1; }
+#order { gap: 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.tabs label, #upcoming {
+  height: 30px; padding-top: 2px; border-bottom: 2px solid transparent; font-size: 15px; line-height: 26px;
+  color: var(--muted); white-space: nowrap; cursor: pointer; transition: .2s;
+}
+#upcoming { margin-left: 14px; }
+.tabs input { position: absolute; opacity: 0; pointer-events: none; }
+:is(.tabs label, #upcoming):hover { color: var(--text); }
+.tabs label:has(:checked), .tabs:not(:has(:checked)) label, #upcoming.on { color: var(--accent); border-color: currentColor; }
+.tabs label:has(:focus-visible) { outline: 2px solid var(--accent); }
+#filters .check { display: flex; align-items: center; gap: 7px; height: 30px; font-size: 15px; color: var(--text); white-space: nowrap; cursor: pointer; }
+#sound svg { display: block; width: 20px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#sound:not(.on) { color: var(--muted); }
+#sound.on .off { display: none; }
+#hidden { height: 30px; font-size: 15px; }
+#filter { display: none; }
+[inert] { opacity: .45; }   /* what the demo key does not take */
+
+/* A filter with checkboxes */
+details { position: relative; }
+summary { min-width: 104px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details div {
+  position: absolute; z-index: 3; top: 36px; left: 0; width: max-content; max-height: 60vh; overflow-y: auto; padding: 0 16px 10px 12px;
+  background: var(--panel); border: 1px solid var(--text); animation: appear .15s;
+}
+details p { position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; padding: 8px 0 4px; background: var(--panel); }
+details label:not([hidden]) ~ small { display: none; }   /* some are found */
+#filters details label { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 15px; color: var(--text); cursor: pointer; }
+details img { margin: 0; }
+[type=checkbox] { margin: 0; accent-color: var(--accent); }
+
+/* Matches: leagues, the list and the open match side by side. In a narrow window the others give way before the teams' names. */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(170px, 230px) minmax(475px, 1fr) minmax(422px, 460px); border-top: 1px solid var(--edge); }
+main > * { overflow-y: auto; animation: appear .3s; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+@keyframes appear { from { opacity: 0; } }
+#leagues { padding: 6px 0; }
+#leagues button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; padding: 5px 14px 5px 20px; color: inherit; text-align: left; transition: .2s; }
+:is(#leagues, h3) span:has(img) { padding-left: 24px; text-indent: -24px; text-wrap: balance; }
+#leagues button:hover { background: var(--soft); }
+#leagues .on { font-weight: 700; color: var(--accent); }
+#list { border-inline: 1px solid var(--border); }
+.row {
+  display: grid; grid-template-columns: 44px minmax(135px, 1fr) 24px repeat(3, minmax(63px, 84px)); align-items: center; gap: 8px;
+  padding: 7px 16px; border-bottom: 1px solid var(--border); transition: background .2s;
+}
+.row > :nth-child(n+4), h3.row > :nth-child(n+2) { text-align: right; }
+h3.row { position: sticky; top: 0; z-index: 2; background: var(--panel); border-color: var(--edge); font-size: 14px; }
+h3.row span:first-child { grid-column: 1 / 4; }
+h3.row span:only-child { grid-column: 1 / -1; }   /* no odds beside it */
+h3.row span:not(:first-child) { color: var(--muted); font-weight: 600; }
+div.row { position: relative; }
+.row.on { background: var(--soft); }
+/* A touch screen would leave this on after a tap */
+@media (hover: hover) { :is(div.row, #bets tr, #books [data-feed]):hover { background: var(--soft); } }
+.row.on { box-shadow: inset 3px 0 var(--accent); }
+.row a::after { content: ""; position: absolute; inset: 0; }   /* the whole row opens the match */
+div.row > span:first-child { color: var(--muted); }
+.row :is(a, div) { font-weight: 600; line-height: 1.6; }
+.row :is(a, div, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+div.row small { display: block; }
+.row .wide { grid-column: 4 / -1; }
+.row svg { display: block; width: 16px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 3; }
+.score { text-align: right; }
+.score b, .teams b { font-weight: 700; border-radius: 3px; }
+.live { color: var(--up); font-weight: 600; }
+.live::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; vertical-align: 1px;
+  background: currentColor; animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse { to { opacity: .2; } }
+
+/* A bet's ×, a menu of how long to hide its match's bets */
+.hide {
+  width: 24px; height: 20px; padding: 0; border: 0; background: none;
+  font-size: 17px; line-height: 1; text-align: center; color: var(--muted);
+}
+.hide:hover { color: var(--text); }
+.hide option { font-size: 15px; color: var(--text); background: var(--panel); }
+
+/* The open match */
+#match { padding: 14px 20px 32px; }
+#match section { margin-top: 24px; }
+#match :is(th, td):first-child { padding-left: 0; }
+#match :is(th, td):last-child { padding-right: 0; }
+#match :is(th, td):not(:first-child) { text-align: right; white-space: nowrap; }
+#match td .price { margin-right: -2px; padding: 0 2px; }
+#back { display: none; padding-bottom: 10px; color: var(--accent); }
+/* The weather at kickoff: a small icon and the temperature, among the match's facts */
+.weather { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; white-space: nowrap; }
+.weather svg { display: block; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; padding: 12px 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
+.teams div { font-size: 32px; white-space: nowrap; }
+.teams img { display: block; width: 44px; height: 44px; margin: 0 0 8px; }
+.teams :last-child { text-align: right; }
+.teams :last-child img { margin-left: auto; }
+.stat { display: grid; grid-template-columns: 1fr auto 1fr; padding-top: 8px; }
+.stat :nth-child(3) { text-align: right; }
+.stat i { grid-column: 1 / 4; display: flex; gap: 2px; height: 4px; margin-top: 3px; animation: grow .7s ease-out; }
+/* 0 to 0: an empty bar, so that the rows below do not look like a group of their own */
+.stat i:not([style]) { background: var(--border); border-radius: 2px; }
+.stat i::before { content: ""; flex: var(--home); background: var(--line0); border-radius: 2px; }
+.stat i::after { content: ""; flex: var(--away); background: var(--line2); border-radius: 2px; }
+@keyframes grow { from { transform: scaleX(0); } }
+.facts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0 18px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.tools label { flex: 0 1 130px; }
+.note { margin: 6px 0; }
+.note a { color: var(--accent); text-decoration: underline; }
+.tools select { width: 100%; }
+#books [data-feed] { cursor: pointer; }
+#match #bookTable .changed { white-space: normal; }
+#books .on td:first-child { color: var(--accent); font-weight: 700; }
+#history { padding-bottom: 12px; text-align: left; white-space: normal; }
+/* The triangle of a bookmaker's row: down, and up while its odds history is open */
+.fold { width: 16px; height: 20px; padding: 0; }
+.fold::before { content: ""; display: block; margin: auto; width: 8px; height: 5px; background: var(--muted); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.fold[aria-expanded=true]::before { transform: scaleY(-1); }
+
+/* Charts: the line under the pointer is an element of its own, so that moving it does not draw the chart again */
+figure { position: relative; }
+figcaption { display: flex; gap: 12px; align-items: baseline; min-height: 22px; font-weight: 600; }
+figcaption span::before { content: "●"; margin-right: 4px; color: var(--color); }
+figure svg { display: block; width: 100%; height: 190px; touch-action: pan-y; animation: reveal .8s ease-out; }
+figure text { fill: var(--muted); font-size: 12px; }
+figure path { fill: none; stroke: var(--border); }
+figure .line { stroke: var(--color); stroke-width: 2; }
+.cursor { position: absolute; left: 0; bottom: 22px; width: 1px; height: 160px; background: var(--muted); will-change: transform; pointer-events: none; }
+.line0 { --color: var(--line0); }
+.line1 { --color: var(--line1); }
+.line2 { --color: var(--line2); }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Value bets, arbitrages and early value */
+#bets { grid-column: 1 / -1; }
+#profit { margin: 12px 20px; }
+#bets th { position: sticky; top: 0; z-index: 1; border: 0; background: var(--panel); box-shadow: inset 0 -1px var(--edge); }
+#bets :is(th, td) { padding-inline: 12px; }
+#bets :is(th, td):first-child { padding-left: 20px; }
+#bets :is(th, td):last-child { padding-right: 20px; }
+#bets small, .feed { display: block; }
+.Match a { font-weight: 700; }
+.Match a:hover { text-decoration: underline; }
+.Match a :first-child img { margin: 0 0 0 6px; }
+:is(.Value, .Payout) :is(.up, b) { font-weight: 700; }
+:is(.Odds, .Fair, .Estimate, .Value, .Found, .Result, .Closing, .Profit, .Payout) { text-align: right; white-space: nowrap; }
+.leg { display: grid; grid-template-columns: 1fr 60px 120px 70px; gap: 12px; }
+.leg :nth-child(2n) { text-align: right; }
+#more { width: 100%; padding: 14px; }
+
+/* A smaller window: the match opens over the list */
+@media (max-width: 1100px) {
+  main { grid-template-columns: 200px 1fr; }
+  #match { grid-column: 1 / -1; }
+  #back { display: block; }
+  .open #leagues, .open #list, main:not(.open) #match { display: none; }
+}
+
+/* A phone: the filters behind a button, the leagues on one line and each bet as a card */
+@media (max-width: 700px) {
+  body { height: auto; }
+  main { display: block; }
+
+  /* The name and the key on one line, the pages on another; the odds format and the theme behind the gear */
+  header { gap: 4px 8px; padding: 8px var(--side) 0; }
+  header strong { font-size: min(20px, 5.4vw); white-space: nowrap; }
+  #gear { display: block; margin-left: auto; }
+  #settings:not(:popover-open) { display: none; }
+  #settings {
+    position: absolute; top: 44px; right: var(--side); flex-direction: column; align-items: start; padding: 12px;
+    border: 1px solid var(--edge); border-radius: 6px; background: var(--panel); color: var(--text); box-shadow: 0 6px 20px #0005;
+  }
+  #format { width: 100%; }
+  #theme, #theme:hover { display: flex; align-items: center; gap: 4px; color: inherit; }
+  #theme::after { content: attr(title); }
+  #get { padding-inline: 8px; }
+  #plan ~ #get, #key:not(:placeholder-shown, :focus) { display: none; }
+  #key { width: 110px; }
+  nav { order: 1; width: 100%; font-size: min(15px, 3.9vw); }
+
+  #top { gap: 0 16px; padding-block: 8px; align-items: center; }
+  #top > :first-child { display: contents; }
+  h1 { font-size: 24px; }
+  #about { order: 1; width: 100%; }
+  #about:not(:has(span)), #status span { display: none; }   /* the result of the settled bets stays */
+  #panel { margin: 0; border-width: 1px 0 0; border-radius: 0; }
+
+  #filters { gap: 8px 10px; padding: 8px 12px; }
+  #filter { display: block; align-self: start; height: 30px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 4px; font-size: 15px; color: var(--text); }
+  #filters:not(.open) > :not(#day, #filter, #order, #hidden), #filters:not(.open) .check { display: none; }
+  #filters > * { order: 1; }
+  #filters > :has(> .tabs) { order: 2; }
+  #day, #filter, #order { order: 0; }
+  #filters > :is(label, .field) { flex: 1 1 40%; }
+  #filters > .field :is(details, summary), #filters > label > * { width: 100%; }
+  #day, #order { flex: 1 0 calc(100% - 100px); gap: 2px; }   /* the first line, beside the button */
+  #order { flex-wrap: wrap; }
+  #order label:not(.check) { display: flex; align-items: center; gap: 6px; }
+  #order .check { order: 1; width: 100%; }
+  #sound { margin-left: auto; }
+  /* The date alone says what it is. Its frame is the label's: an iPhone adds a date field's own to its width. */
+  #day label { flex: 0 1 146px; gap: 0; padding: 0 6px; border: 1px solid var(--edge); border-radius: 4px; font-size: 0; }
+  #date { width: 100%; height: 28px; padding: 0; border: 0; }
+  #upcoming { flex: none; margin-left: 8px; text-transform: capitalize; }
+  #upcoming span { display: none; }
+  .notice { margin: 8px 12px 0; padding: 5px 10px; font-size: 14px; }
+  #leagues { display: flex; padding: 0 4px; overflow-x: auto; scrollbar-width: none; }
+  #leagues button { flex: none; width: auto; padding: 10px 8px; }
+  .row { grid-template-columns: 36px 1fr max-content repeat(3, 54px); gap: 4px; padding-inline: 12px; font-size: 14px; font-stretch: 85%; }
+  div.row small { font-size: 11px; line-height: 1.2; white-space: normal; }   /* "Sport Empire" takes two lines */
+  :is(.row, .leg) .price { padding: 0 2px; margin-right: -2px; letter-spacing: -.02em; }   /* 1000.00 fits with its arrow */
+  :is(.row, .leg) .price::before { right: 100%; }
+  :has([value=fractional]:checked) > body :is(.row, #books) .price { font-size: 13px; letter-spacing: -.02em; }   /* 2881/100 fits too */
+  :has([value=fractional]:checked) > body #books img { display: none; }
+  .row:has(.wide) { grid-template-columns: 36px 1fr max-content 16px; }
+  #list { border: 0; overflow-x: hidden; }
+  #match { padding-inline: 12px; }
+  #match :is(th, td):not(:first-child, :last-child) { padding-inline: 4px; }
+  #profit { margin-inline: 12px; }
+  #bets tr { position: relative; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  #bets tr:has(th) { display: none; }
+  #bets :is(td, td:first-child, td:last-child) { padding: 0; border: 0; }
+  #bets :is(.Match, .Bets, .empty) { flex: 0 0 100%; }
+  #bets td.Match { order: -2; }
+  .Match a { display: block; padding-right: 72px; }
+  #bets .Bet { order: -1; flex: 1 1 90px; min-width: min-content; }
+  #bets :is(.Odds, .Fair, .Estimate, .Value, .Found, .Result, .Closing, .Profit, .Payout)::before { content: attr(data-name); display: block; font-size: 13px; color: var(--muted); }
+  #bets .Bets ~ .Found::before { display: inline; margin-right: 6px; }
+  #bets :is(.Payout, .Profit, tr:not(:has(.Profit)) .Value) { position: absolute; top: 10px; right: 12px; }   /* what the bet is worth, beside the teams */
+  #bets :is(.Payout, .Profit, tr:not(:has(.Profit)) .Value)::before { content: none; }
+  .leg { grid-template-columns: 1fr 52px 84px 54px; gap: 8px; }
+}
+
+/* A narrow phone: room for the bookmakers' names */
+@media (max-width: 385px) { .changed { display: none; } }
+
+/* The narrowest phones (an iPhone with larger text is 320px too): room for the teams' names and the date */
+@media (max-width: 350px) {
+  .row { grid-template-columns: 36px 1fr max-content repeat(3, 46px); }
+  .leg { gap: 4px; font-stretch: 85%; }
+  #date::-webkit-calendar-picker-indicator { display: none; }
+}
+
+/* A touch screen: an iPhone zooms in on a field whose type is under 16px */
+@media (pointer: coarse) {
+  #filters :is(input, select), summary, .tools select, header :is(input, select) { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
