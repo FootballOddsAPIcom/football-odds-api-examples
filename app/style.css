@@ -206,13 +206,17 @@ div.row small { display: block; }
 #match :is(th, td):not(:first-child) { text-align: right; white-space: nowrap; }
 #match td .price { margin-right: -2px; padding: 0 2px; }
 #back { display: none; padding-bottom: 10px; color: var(--accent); }
-/* The match's facts, each a small icon and its text: the kickoff and the weather, the stadium and the referee each on their own line, or all on one where it is wide */
+/* The league, and the kickoff at the right edge */
+.league { display: flex; justify-content: space-between; gap: 14px; overflow-wrap: anywhere; }
+/* The match's facts, each a small icon and its text: the stadium and the weather, under them the referee, or all on one line where it is wide */
 .facts { container-type: inline-size; margin-top: 8px; padding: 8px 0; border: solid var(--border); border-width: 1px 0; font-size: 14px; }
 .facts p { display: flex; flex-direction: column; align-items: center; gap: 4px 18px; }
 .facts p > :first-child { display: flex; gap: 18px; }
-.facts span:has(> svg) { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.facts:not(:has(svg)), .facts span:empty { display: none; }   /* nothing is known */
+:is(.facts, .league) span:has(> svg) { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.league > :last-child, .facts p > :first-child > span + span { flex: none; }
 @container (min-width: 680px) { .facts p { flex-flow: row wrap; justify-content: center; } }
-:is(.facts, .teams) svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.facts, .league, .teams) svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .teams small { display: block; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--muted); }
 /* On a phone the usual name fits on one line. */
 @media (max-width: 480px) { .teams small { font-stretch: 85%; } }

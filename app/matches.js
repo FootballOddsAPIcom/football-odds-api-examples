@@ -41,8 +41,8 @@ const FACT_ICONS = {
 };
 const fact = (title, text, icon = FACT_ICONS[title]) => text
   ? `<span title="${esc(title)}"><svg viewBox="0 0 24 24" role="img" aria-label="${esc(title)}">${icon}</svg><span>${text}</span></span>` : '';
-const matchFacts = match => `<span>${fact('Kickoff', dateTime(match.kickoff))}${weatherFact(match.weather)}</span>`
-  + fact('Stadium', esc(match.stadium)) + fact('Referee', esc(match.referee));
+const matchFacts = match => `<span>${fact('Stadium', esc(match.stadium))}${weatherFact(match.weather)}</span>`
+  + fact('Referee', esc(match.referee));
 
 // The clock of the open match, with the half: First Half 8', Halftime 45'
 function half({ minute, period }) {
@@ -184,7 +184,7 @@ function renderMatch() {
 function matchInfo(match) {
   const { extra_time: extra, penalties } = match;
   return `<div data-id="${match.fixture_id}">
-    <p class="muted"><small>${leagueName(match)}</small></p>
+    <p class="league muted"><small>${leagueName(match)}</small>${fact('Kickoff', dateTime(match.kickoff))}</p>
     <div class="facts muted"><p>${matchFacts(match)}</p></div>
     <div class="teams">
       <span>${logo('teams', match.home_id)}${esc(match.home)}<small>${fact('Coach', esc(match.home_coach))}</small></span>
