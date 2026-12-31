@@ -5,7 +5,8 @@ const MARKETS = {   // the sides as the API names them, and the heads of their c
   ah: { sides: ['home', 'away'], heads: ['Home', 'Away'] },
   ou: { sides: ['over', 'under'], heads: ['Over', 'Under'] },
 };
-const LIVE = '<span class="live">Live</span>';
+// A match in play by its clock: 67', HT, or Live where the clock is not known
+const inPlay = ({ minute, period }) => `<span class="live">${minute == null ? 'Live' : minute === 45 && period === null ? 'HT' : `${minute}'`}</span>`;
 const STATS = '<svg viewBox="0 0 16 16" role="img" aria-label="Statistics"><path d="M3 14V9M8 14V2M13 14V6"/></svg>';
 
 // The weather at kickoff: the icon of its WMO code, the temperature and the rain, as the football pages of our own site show them.
@@ -104,7 +105,7 @@ function renderList() {
 
 function matchRow(match, market, only) {
   return `<div class="row ${match.fixture_id === id ? 'on' : ''}" data-id="${[match.fixture_id, market, only]}">
-    <span>${{ live: LIVE, finished: 'FT' }[match.status] ?? clock(match.kickoff)}</span>
+    <span>${{ live: inPlay(match), finished: 'FT' }[match.status] ?? clock(match.kickoff)}</span>
     <a href="#matches/${day}/${match.fixture_id}">${logo('teams', match.home_id)}${esc(match.home)}<br>${logo('teams', match.away_id)}${esc(match.away)}</a>
     <div class="score">${moving(match.home_score)}<br>${moving(match.away_score)}</div>
     ${match.status === 'finished' ? `<small class="wide">${match.stats ? STATS : ''}</small>`
@@ -175,7 +176,7 @@ function matchInfo(match) {
       <span>${logo('teams', match.home_id)}${esc(match.home)}</span>
       <div>${match.home_score == null ? 'v' : `${moving(match.home_score)}–${moving(match.away_score)}`}</div>
       <span>${logo('teams', match.away_id)}${esc(match.away)}</span></div>
-    <p>${{ live: LIVE, finished: 'Full time' }[match.status] ?? ''}
+    <p>${{ live: inPlay(match), finished: 'Full time' }[match.status] ?? ''}
       ${extra ? `After extra time ${match.home_score + extra.home}–${match.away_score + extra.away}` : ''}
       ${penalties ? `Penalties ${penalties.home}–${penalties.away}` : ''}</p>
     ${facts.map(line => `<p class="facts muted">${line}</p>`).join('')}</div>`;

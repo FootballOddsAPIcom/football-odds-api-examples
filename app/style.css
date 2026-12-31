@@ -183,7 +183,7 @@ div.row small { display: block; }
 .row svg { display: block; width: 16px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 3; }
 .score { text-align: right; }
 .score b, .teams b { font-weight: 700; border-radius: 3px; }
-.live { color: var(--up); font-weight: 600; }
+.live { color: var(--up); font-weight: 600; white-space: nowrap; }
 .live::before {
   content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; vertical-align: 1px;
   background: currentColor; animation: pulse 1.5s infinite alternate;
