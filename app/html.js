@@ -32,7 +32,6 @@ const format = (options, locale = 'en-GB') => new Intl.DateTimeFormat(locale, op
 const clock = format({ hour: '2-digit', minute: '2-digit' });
 const shortDate = format({ day: 'numeric', month: 'short' });
 const dateTime = format({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const longDate = format({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const localDay = format({}, 'sv');   // YYYY-MM-DD
 const when = t => localDay(t) === localDay(Date.now()) ? clock(t) : dateTime(t);
 

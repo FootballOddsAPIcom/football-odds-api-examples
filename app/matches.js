@@ -37,18 +37,14 @@ const FACT_ICONS = {
   Kickoff: '<path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/><rect width="18" height="18" x="3" y="4" rx="2"/>',
   Stadium: '<path d="M12 13V2l8 4-8 4"/><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29"/><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02"/>',
   Referee: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
-  Coaches: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  Coach: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
 };
 const fact = (title, text, icon = FACT_ICONS[title]) => text
   ? `<span title="${esc(title)}"><svg viewBox="0 0 24 24" role="img" aria-label="${esc(title)}">${icon}</svg><span>${text}</span></span>` : '';
-function matchFacts(match) {
-  const { home_coach: home, away_coach: away } = match;
-  const coaches = home && away ? `${home} – ${away}` : home ? `${home} (${match.home})` : away ? `${away} (${match.away})` : '';
-  return fact('Kickoff', longDate(match.kickoff)) + fact('Stadium', esc(match.stadium)) + weatherFact(match.weather)
-    + fact('Referee', esc(match.referee)) + fact('Coaches', esc(coaches));
-}
+const matchFacts = match => `<span>${fact('Kickoff', dateTime(match.kickoff))}${weatherFact(match.weather)}</span>`
+  + fact('Stadium', esc(match.stadium)) + fact('Referee', esc(match.referee));
 
-// The same in the open match, with the half: First Half 8', Halftime 45'
+// The clock of the open match, with the half: First Half 8', Halftime 45'
 function half({ minute, period }) {
   const name = period ? ['First Half', 'Second Half'][period - 1] : { 45: 'Halftime', 90: 'Break Time' }[minute] ?? (minute > 90 ? 'Extra Time' : '');
   return `<span class="live">${minute == null ? 'Live' : `${name} ${minute}'`}</span>`;
@@ -189,11 +185,11 @@ function matchInfo(match) {
   const { extra_time: extra, penalties } = match;
   return `<div data-id="${match.fixture_id}">
     <p class="muted"><small>${leagueName(match)}</small></p>
-    <p class="facts muted">${matchFacts(match)}</p>
+    <div class="facts muted"><p>${matchFacts(match)}</p></div>
     <div class="teams">
-      <span>${logo('teams', match.home_id)}${esc(match.home)}</span>
+      <span>${logo('teams', match.home_id)}${esc(match.home)}<small>${fact('Coach', esc(match.home_coach))}</small></span>
       <div>${match.home_score == null ? 'v' : `${moving(match.home_score)}–${moving(match.away_score)}`}</div>
-      <span>${logo('teams', match.away_id)}${esc(match.away)}</span></div>
+      <span>${logo('teams', match.away_id)}${esc(match.away)}<small>${fact('Coach', esc(match.away_coach))}</small></span></div>
     <p class="status">${{ live: half(match), finished: 'Full time' }[match.status] ?? ''}
       ${extra ? `After extra time ${match.home_score + extra.home}–${match.away_score + extra.away}` : ''}
       ${penalties ? `Penalties ${penalties.home}–${penalties.away}` : ''}</p></div>`;
