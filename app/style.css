@@ -209,8 +209,9 @@ div.row small { display: block; }
 /* The weather at kickoff: a small icon and the temperature, among the match's facts */
 .weather { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; white-space: nowrap; }
 .weather svg { display: block; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; padding: 12px 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
-.teams div { font-size: 32px; white-space: nowrap; }
+.teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; padding: 12px 0 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
+.status { margin-bottom: 8px; text-align: center; }
+.teams div { align-self: end; font-size: 32px; white-space: nowrap; }   /* right above the status */
 .teams img { display: block; width: 44px; height: 44px; margin: 0 0 8px; }
 .teams :last-child { text-align: right; }
 .teams :last-child img { margin-left: auto; }

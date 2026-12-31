@@ -32,6 +32,12 @@ function weatherIcon(weather) {
   return `<span class="weather" title="${esc(title)}"><svg viewBox="0 0 24 24" aria-hidden="true">${WEATHER_ICONS[weatherKind(weather.code)]}</svg>${weather.temperature.toFixed(1)}°C${rain}</span>`;
 }
 
+// The same in the open match, with the half: First Half 8', Halftime 45'
+function half({ minute, period }) {
+  const name = period ? ['First Half', 'Second Half'][period - 1] : { 45: 'Halftime', 90: 'Break Time' }[minute] ?? (minute > 90 ? 'Extra Time' : '');
+  return `<span class="live">${minute == null ? 'Live' : `${name} ${minute}'`}</span>`;
+}
+
 const openMatch = () => days[day]?.find(match => match.fixture_id === id);
 let opened = null;   // the bookmaker of it whose odds history is open: { feed, name }
 const lineName = (market, line) => line == null ? '' : market === 'ah' ? plus(line) : line;
@@ -176,7 +182,7 @@ function matchInfo(match) {
       <span>${logo('teams', match.home_id)}${esc(match.home)}</span>
       <div>${match.home_score == null ? 'v' : `${moving(match.home_score)}–${moving(match.away_score)}`}</div>
       <span>${logo('teams', match.away_id)}${esc(match.away)}</span></div>
-    <p>${{ live: inPlay(match), finished: 'Full time' }[match.status] ?? ''}
+    <p class="status">${{ live: half(match), finished: 'Full time' }[match.status] ?? ''}
       ${extra ? `After extra time ${match.home_score + extra.home}–${match.away_score + extra.away}` : ''}
       ${penalties ? `Penalties ${penalties.home}–${penalties.away}` : ''}</p>
     ${facts.map(line => `<p class="facts muted">${line}</p>`).join('')}</div>`;
