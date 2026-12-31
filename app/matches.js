@@ -25,11 +25,27 @@ const WEATHER_KINDS = {
   rain: [61, 63, 65, 66, 67, 80, 81, 82], snow: [71, 73, 75, 77, 85, 86], lightning: [95, 96, 99],
 };
 const weatherKind = code => Object.keys(WEATHER_KINDS).find(kind => WEATHER_KINDS[kind].includes(code)) ?? 'cloud';
-function weatherIcon(weather) {
+function weatherFact(weather) {
   if (!weather || weather.temperature == null) return '';
   const title = weather.condition ? `${weather.condition} (code ${weather.code})` : `Weather code ${weather.code}`;
   const rain = weather.precipitation >= 0.05 ? ` · ${weather.precipitation.toFixed(1)} mm` : '';
-  return `<span class="weather" title="${esc(title)}"><svg viewBox="0 0 24 24" aria-hidden="true">${WEATHER_ICONS[weatherKind(weather.code)]}</svg>${weather.temperature.toFixed(1)}°C${rain}</span>`;
+  return fact(title, `${weather.temperature.toFixed(1)}°C${rain}`, WEATHER_ICONS[weatherKind(weather.code)]);
+}
+
+// The open match's other facts. What is not known is left out with its icon.
+const FACT_ICONS = {
+  Kickoff: '<path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/><rect width="18" height="18" x="3" y="4" rx="2"/>',
+  Stadium: '<path d="M12 13V2l8 4-8 4"/><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29"/><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02"/>',
+  Referee: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+  Coaches: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+};
+const fact = (title, text, icon = FACT_ICONS[title]) => text
+  ? `<span title="${esc(title)}"><svg viewBox="0 0 24 24" role="img" aria-label="${esc(title)}">${icon}</svg><span>${text}</span></span>` : '';
+function matchFacts(match) {
+  const { home_coach: home, away_coach: away } = match;
+  const coaches = home && away ? `${home} – ${away}` : home ? `${home} (${match.home})` : away ? `${away} (${match.away})` : '';
+  return fact('Kickoff', longDate(match.kickoff)) + fact('Stadium', esc(match.stadium)) + weatherFact(match.weather)
+    + fact('Referee', esc(match.referee)) + fact('Coaches', esc(coaches));
 }
 
 // The same in the open match, with the half: First Half 8', Halftime 45'
@@ -171,21 +187,16 @@ function renderMatch() {
 
 function matchInfo(match) {
   const { extra_time: extra, penalties } = match;
-  const facts = [
-    { Stadium: esc(match.stadium), Referee: esc(match.referee) },
-    { 'Home coach': esc(match.home_coach), 'Away coach': esc(match.away_coach) },
-    { Weather: weatherIcon(match.weather) },
-  ].map(line => Object.entries(line).filter(([, value]) => value).map(([name, value]) => `<span>${name}: ${value}</span>`).join(''));
   return `<div data-id="${match.fixture_id}">
-    <p class="muted"><small>${leagueName(match)}, ${longDate(match.kickoff)}</small></p>
+    <p class="muted"><small>${leagueName(match)}</small></p>
+    <p class="facts muted">${matchFacts(match)}</p>
     <div class="teams">
       <span>${logo('teams', match.home_id)}${esc(match.home)}</span>
       <div>${match.home_score == null ? 'v' : `${moving(match.home_score)}–${moving(match.away_score)}`}</div>
       <span>${logo('teams', match.away_id)}${esc(match.away)}</span></div>
     <p class="status">${{ live: half(match), finished: 'Full time' }[match.status] ?? ''}
       ${extra ? `After extra time ${match.home_score + extra.home}–${match.away_score + extra.away}` : ''}
-      ${penalties ? `Penalties ${penalties.home}–${penalties.away}` : ''}</p>
-    ${facts.map(line => `<p class="facts muted">${line}</p>`).join('')}</div>`;
+      ${penalties ? `Penalties ${penalties.home}–${penalties.away}` : ''}</p></div>`;
 }
 
 function matchStats({ home, away, told }) {
