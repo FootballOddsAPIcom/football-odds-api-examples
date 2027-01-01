@@ -48,7 +48,7 @@ The filters of the bets are the API's own parameters, so the request on the top 
 | Value bets and arbitrages update | Every minute | Every second |
 | Value bets and arbitrages | Up to 2% | All |
 | Early value | Settled bets in full, upcoming ones without the bet | All |
-| Odds history, from the first price | Every 15 minutes, until 15 minutes before kickoff | Every minute, until kickoff |
+| Odds history, from the first price | Every 15 minutes, until 15 minutes before kickoff, matches of the last 7 days | Every minute, until kickoff, every match |
 | Statistics of played matches | Basic: possession, shots, corners, cards and more | Basic and advanced, with xG |
 | Filters of the bets | No: every bet is in the answer | Yes, several together and with several values |
 
@@ -59,7 +59,7 @@ To use your own key, [get one](https://footballoddsapi.com/account?from=github) 
 | What | How often | Why |
 |---|---|---|
 | `/odds` | In full once. With the demo key then once a minute with `since` | An answer has only the matches that changed. After a `400` it starts again in full. The page filters the matches itself, as a full answer comes once a minute at most |
-| `/stream`, the WebSocket | Open while you look at the matches, with a paid key | Each message has the matches that changed. With bookmakers chosen it brings only their odds, and `/odds` the changes of all of them every 30 seconds, so that another choice shows at once. A key can have two open at a time. When it does not open or it closes, the app asks `/odds` every second and tries it again in 30 seconds |
+| `/stream`, the WebSocket | Open while you look at the matches, with a paid key | Each message has the matches that changed. With bookmakers chosen it brings only their odds, and `/odds` the changes of all of them every 30 seconds, so that another choice shows at once. An account can have two open at a time. When it does not open or it closes, the app asks `/odds` every second and tries it again in 30 seconds |
 | `/value`, `/arb` and upcoming `/early` bets | Every second, while you look at them | They change with the odds |
 | `/fixtures` with the day's `date`, or with `status=prematch` alone for all upcoming matches, and settled bets | Once a minute | They do not change faster |
 | `/stats`, `/history` | Once for each match you open, and once for each bookmaker you click in it | The new odds come from `/odds` |
