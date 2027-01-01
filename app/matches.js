@@ -172,7 +172,7 @@ function renderMatch() {
   const lineAt = $(played ? 'tools' : 'lines');
   if ($('lineBox').parentNode !== lineAt) lineAt.prepend($('lineBox'));
 
-  const listed = started ? match.feeds.filter(feed => !only.length || only.includes(feed)) : [];
+  const listed = started ? feeds.map(f => f.id).filter(feed => match.feeds.includes(feed) && (!only.length || only.includes(feed))) : [];
   $('books').hidden = !listed.length && !Object.keys(known).length;
   renderBooks(oddsOf(odds.get(id), only), known, listed, played, market, line);
   if ($('history').hidden) return;
