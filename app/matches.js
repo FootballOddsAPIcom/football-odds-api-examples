@@ -105,13 +105,13 @@ function renderList() {
       <span>${league ? leagueName(list[0]) : 'All leagues'}</span><small>${list.length}</small></button>`).join(''));
 
   const matches = found.filter(match => !some || leagues.has(match.league_id));
-  const blocks = [...Map.groupBy(matches, match => `${localDay(match.kickoff)} ${match.league_id}`)];
+  const blocks = [...Map.groupBy(matches, match => day === 'upcoming' ? localDay(match.kickoff) : match.league_id)];
   const heads = [...(market === '1x2' ? [] : ['Line']), ...MARKETS[market].heads].map(head => `<span>${head}</span>`).join('');
   const wait = Math.ceil((refused - Date.now()) / 1000);
   const waiting = wait > 0 ? `All the odds were asked with this key a moment ago, so they come here in ${wait} s.` : 'Loading the odds…';
   show('list', (blocks.length && !odds.size ? `<p class="empty">${waiting}</p>` : '') + (blocks.map(([block, list]) => `
     <h3 class="row" data-id="${block}">
-      <span>${leagueName(list[0], true)}${day === 'upcoming' ? `, ${shortDate(list[0].kickoff)}` : ''}</span>
+      <span>${day === 'upcoming' ? shortDate(list[0].kickoff) : leagueName(list[0], true)}</span>
       ${list.every(match => match.status === 'finished') ? '' : heads}</h3>
     ${list.map(match => matchRow(match, market, only)).join('')}`).join('')
     || '<p class="empty">No matches with these filters.</p>'));
@@ -122,9 +122,10 @@ function renderList() {
 }
 
 function matchRow(match, market, only) {
+  const league = day === 'upcoming' ? `<small>${leagueName(match, true)}</small>` : '';   // the head has only the day
   return `<div class="row ${match.fixture_id === id ? 'on' : ''}" data-id="${[match.fixture_id, market, only]}">
     <span>${{ live: inPlay(match), finished: 'FT' }[match.status] ?? clock(match.kickoff)}</span>
-    <a href="#matches/${day}/${match.fixture_id}">${logo('teams', match.home_id)}${esc(match.home)}<br>${logo('teams', match.away_id)}${esc(match.away)}</a>
+    <a href="#matches/${day}/${match.fixture_id}">${logo('teams', match.home_id)}${esc(match.home)}<br>${logo('teams', match.away_id)}${esc(match.away)}${league}</a>
     <div class="score">${moving(match.home_score)}<br>${moving(match.away_score)}</div>
     ${match.status === 'finished' ? `<small class="wide">${match.stats ? STATS : ''}</small>`
       : bestCells(match, market, only)}</div>`;

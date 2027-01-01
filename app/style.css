@@ -179,6 +179,10 @@ div.row > span:first-child { color: var(--muted); }
 .row :is(a, div) { font-weight: 600; line-height: 1.6; }
 .row :is(a, div, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 div.row small { display: block; }
+/* The league under the teams, its name level with theirs, and the country in it */
+.row a > small { padding-left: 24px; text-indent: -24px; }
+.row a > small img { width: 18px; margin-right: 6px; }
+div.row small small { display: inline; }
 .row .wide { grid-column: 4 / -1; }
 .row svg { display: block; width: 16px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 3; }
 .score { text-align: right; }

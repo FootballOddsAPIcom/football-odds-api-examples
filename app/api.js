@@ -170,9 +170,10 @@ async function matchesOf(local) {
   return answers.flatMap(answer => answer.fixtures).filter(match => match.kickoff >= start && match.kickoff < end);
 }
 
+// A day's matches are listed by league, all the upcoming ones by kickoff
 async function loadDay(local) {
-  days[local] = (await matchesOf(local)).sort((a, b) => localDay(a.kickoff).localeCompare(localDay(b.kickoff))
-    || byLeague(a, b) || a.kickoff - b.kickoff);
+  const byKickoff = (a, b) => a.kickoff - b.kickoff;
+  days[local] = (await matchesOf(local)).sort((a, b) => local === 'upcoming' ? byKickoff(a, b) || byLeague(a, b) : byLeague(a, b) || byKickoff(a, b));
 }
 
 // The feeds that have the chosen bookmakers' odds
